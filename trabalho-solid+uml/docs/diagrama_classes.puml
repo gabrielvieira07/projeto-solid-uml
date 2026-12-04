@@ -1,0 +1,154 @@
+@startuml DiagramaClassesUML
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "model" {
+  class Produto {
+    + Id : int {get}
+    + Nome : string {get; private set}
+    + Preco : decimal {get; private set}
+    + Descricao : string {get; private set}
+    + Produto(id: int, nome: string, preco: decimal, descricao: string)
+    + Atualizar(nome: string, preco: decimal, descricao: string) : void
+  }
+
+  class Compra {
+    - _itens : List<ItemCompra>
+    + Id : int {get}
+    + Cliente : string {get; private set}
+    + Data : DateTime {get}
+    + Itens : IReadOnlyList<ItemCompra>
+    + Total : decimal {get}
+    + Compra(id: int, cliente: string, data: DateTime)
+    + AdicionarItem(item: ItemCompra) : void
+    + Atualizar(cliente: string, itens: IEnumerable<ItemCompra>) : void
+    - DefinirCliente(cliente: string) : void
+  }
+
+  class ItemCompra {
+    + Produto : Produto {get}
+    + Quantidade : int {get}
+    + PrecoUnitario : decimal {get}
+    + Subtotal : decimal {get}
+    + ItemCompra(produto: Produto, quantidade: int, precoUnitario: decimal)
+    + ItemCompra(produto: Produto, quantidade: int)
+  }
+
+  class DadosCompra {
+    + Id : int
+    + Cliente : string
+    + Itens : List<ItemSolicitado>
+  }
+
+  Compra "1" *-- "1..*" ItemCompra : contém >
+  ItemCompra "0..*" --> "1" Produto : referencia >
+}
+
+package "dados" {
+  interface "IRepository<T>" as IRepository {
+    + ProximoId() : int
+    + Adicionar(entidade: T) : void
+    + BuscarPorId(id: int) : T
+    + ListarTodos() : IEnumerable<T>
+    + Atualizar(entidade: T) : bool
+    + Remover(id: int) : bool
+  }
+
+  interface IConexaoFactory {
+    + CriarConexaoAberta() : IDbConnection
+  }
+
+  class SqliteProdutoRepository {
+    - _factory : IConexaoFactory
+    + SqliteProdutoRepository(factory: IConexaoFactory)
+  }
+
+  class SqliteCompraRepository {
+    - _factory : IConexaoFactory
+    + SqliteCompraRepository(factory: IConexaoFactory)
+  }
+
+  class ListaProdutos
+  class ListaCompras
+  class SqliteConexaoFactory
+  class BancoInicializador
+
+  IRepository <|.. SqliteProdutoRepository
+  IRepository <|.. SqliteCompraRepository
+  IRepository <|.. ListaProdutos
+  IRepository <|.. ListaCompras
+  IConexaoFactory <|.. SqliteConexaoFactory
+  SqliteProdutoRepository --> IConexaoFactory
+  SqliteCompraRepository --> IConexaoFactory
+  BancoInicializador --> IConexaoFactory
+}
+
+package "view" {
+  interface IProdutoView {
+    + MostrarProduto(produto: Produto) : void
+  }
+  interface ICompraView {
+    + MostrarCompra(compra: Compra) : void
+  }
+  interface "ICadastroView<T>" as ICadastroView {
+    + ObterDados(id: int) : T
+    + ExibirMensagem(mensagem: string) : void
+  }
+  interface IEntradaView {
+    + LerInteiro(rotulo: string) : int?
+    + Limpar() : void
+    + Pausar() : void
+  }
+  interface IMenuView {
+    + ExibirMenu(titulo: string, opcoes: IReadOnlyList<string>, rotuloZero: string) : int
+  }
+}
+
+package "controller" {
+  class ProdutoController {
+    - _produtoView : IProdutoView
+    - _repository : IRepository<Produto>
+    - _cadastroView : ICadastroView<Produto>
+    - _entrada : IEntradaView
+    + Cadastrar() : void
+    + Listar() : void
+    + Buscar() : void
+    + Atualizar() : void
+    + Remover() : void
+  }
+
+  class CompraController {
+    - _compraView : ICompraView
+    - _produtoView : IProdutoView
+    - _compras : IRepository<Compra>
+    - _produtos : IRepository<Produto>
+    - _cadastroView : ICadastroView<DadosCompra>
+    - _entrada : IEntradaView
+    + Cadastrar() : void
+    + Listar() : void
+    + Buscar() : void
+    + Atualizar() : void
+    + Remover() : void
+  }
+
+  class MenuController {
+    - _menuView : IMenuView
+    - _entrada : IEntradaView
+    - _produtos : ProdutoController
+    - _compras : CompraController
+    + Executar() : void
+  }
+
+  MenuController --> ProdutoController
+  MenuController --> CompraController
+  ProdutoController --> IRepository
+  ProdutoController --> IProdutoView
+  ProdutoController --> ICadastroView
+  ProdutoController --> IEntradaView
+  CompraController --> IRepository
+  CompraController --> ICompraView
+  CompraController --> IProdutoView
+  CompraController --> ICadastroView
+  CompraController --> IEntradaView
+}
+@enduml

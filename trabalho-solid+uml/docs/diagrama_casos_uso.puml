@@ -1,0 +1,39 @@
+@startuml DiagramaCasosDeUso
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Operador / Atendente" as Operador
+
+rectangle "Sistema de Vendas (MVC + SOLID)" {
+  usecase "UC01: Cadastrar Produto" as UC01
+  usecase "UC02: Listar Produtos" as UC02
+  usecase "UC03: Buscar Produto por ID" as UC03
+  usecase "UC04: Atualizar Produto" as UC04
+  usecase "UC05: Excluir Produto" as UC05
+
+  usecase "UC06: Registrar Compra (n:n)" as UC06
+  usecase "UC07: Listar Compras" as UC07
+  usecase "UC08: Buscar Compra por ID" as UC08
+  usecase "UC09: Atualizar Compra" as UC09
+  usecase "UC10: Excluir Compra" as UC10
+
+  usecase "UC11: Validar Integridade\nReferencial (n:n)" as UC11
+}
+
+Operador --> UC01
+Operador --> UC02
+Operador --> UC03
+Operador --> UC04
+Operador --> UC05
+Operador --> UC06
+Operador --> UC07
+Operador --> UC08
+Operador --> UC09
+Operador --> UC10
+
+UC06 ..> UC02 : <<include>>
+UC09 ..> UC02 : <<include>>
+UC05 ..> UC11 : <<include>>
+UC06 ..> UC11 : <<include>>
+@enduml
